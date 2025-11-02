@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <h1>Hire the Top 3% of Student Talent</h1>
+        <p class="lead">StudentSmart is an exclusive network of the top students, developers, designers, and aspiring professionals ready to make an impact.</p>
+        <div class="cta-buttons mt-4">
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('student_register') }}" class="btn btn-light btn-lg me-3">
+                    <i class="fas fa-user-plus"></i> Join as Student
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg me-3">
+                    <i class="fas fa-sign-in-alt"></i> Student Login
+                </a>
+            {% else %}
+                {% if current_user.role == 'student' %}
+                    <a href="{{ url_for('student_dashboard') }}" class="btn btn-light btn-lg me-3">
+                        Go to Dashboard
+                    </a>
+                {% endif %}
+            {% endif %}
+            <a href="{{ url_for('internships') }}" class="btn btn-outline-light btn-lg">
+                Explore Opportunities
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if featured_students %}
+<section class="container my-5">
+    <h2 class="section-title">Featured Top Talent</h2>
+    <p class="section-subtitle">Meet some of our verified student professionals</p>
+    
+    <div id="talentCarousel" class="carousel slide talent-carousel" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            {% for i in range(0, featured_students|length, 3) %}
+            <div class="carousel-item {% if i == 0 %}active{% endif %}">
+                <div class="row justify-content-center">
+                    {% for profile in featured_students[i:i+3] %}
+                    <div class="col-md-4 mb-4">
+                        <a href="{{ url_for('student_profile', user_id=profile.user.id) }}" class="featured-talent-card">
+                            <div class="featured-talent-img-wrapper">
+                                {% if profile.profile_photo %}
+                                    <img src="{{ url_for('static', filename=profile.profile_photo) }}" alt="{{ profile.user.name }}" class="featured-talent-img">
+                                {% else %}
+                                    <div class="featured-talent-placeholder">{{ profile.user.name[:1] }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="featured-talent-body">
+                                <h5 class="featured-talent-name">{{ profile.user.name }}</h5>
+                                {% if profile.skills %}
+                                    <p class="featured-talent-role">
+                                        <i class="fas fa-code"></i> {{ profile.skills[0].name }}
+                                    </p>
+                                {% endif %}
+                                {% if profile.college or profile.experiences %}
+                                    <p class="featured-talent-company">
+                                        <span class="text-muted">PREVIOUSLY AT</span><br>
+                                        {% if profile.experiences %}
+                                            <i class="fas fa-building"></i> {{ profile.experiences[0].company }}
+                                        {% elif profile.college %}
+                                            <i class="fas fa-university"></i> {{ profile.college }}
+                                        {% endif %}
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <button class="carousel-control-prev talent-carousel-prev" type="button" data-bs-target="#talentCarousel" data-bs-slide="prev">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="carousel-control-next talent-carousel-next" type="button" data-bs-target="#talentCarousel" data-bs-slide="next">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</section>
+
+<style>
+.talent-carousel {
+    padding: 40px 0;
+    position: relative;
+}
+
+.featured-talent-card {
+    display: block;
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 30px;
+    text-align: left;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+    min-height: 320px;
+}
+
+.featured-talent-card:hover {
+    border-color: #667eea;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+    transform: translateY(-5px);
+}
+
+.featured-talent-img-wrapper {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 20px;
+}
+
+.featured-talent-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.featured-talent-placeholder {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.featured-talent-body {
+    padding-top: 15px;
+}
+
+.featured-talent-name {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #1f2937;
+}
+
+.featured-talent-role {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.featured-talent-role i {
+    margin-right: 5px;
+}
+
+.featured-talent-company {
+    font-size: 12px;
+    color: #1f2937;
+    margin-bottom: 0;
+    padding-top: 15px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.featured-talent-company span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.featured-talent-company i {
+    margin-right: 5px;
+    margin-top: 5px;
+}
+
+.talent-carousel-prev,
+.talent-carousel-next {
+    width: 50px;
+    height: 50px;
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 50%;
+    color: #667eea;
+    opacity: 1;
+    transition: all 0.3s ease;
+}
+
+.talent-carousel-prev:hover,
+.talent-carousel-next:hover {
+    background: #667eea;
+    border-color: #667eea;
+    color: white;
+}
+
+.talent-carousel-prev {
+    left: -25px;
+}
+
+.talent-carousel-next {
+    right: -25px;
+}
+
+.talent-carousel-prev i,
+.talent-carousel-next i {
+    font-size: 20px;
+}
+</style>
+{% endif %}
+
+{% if internships %}
+<section class="container my-5">
+    <h2 class="section-title">Latest Internship Opportunities</h2>
+    <p class="section-subtitle">Explore exciting opportunities from top companies</p>
+    
+    <div class="row">
+        {% for internship in internships %}
+        <div class="col-md-6 mb-4">
+            <div class="internship-card">
+                <div class="internship-header">
+                    <div>
+                        <h4 class="internship-title">{{ internship.title }}</h4>
+                        <p class="internship-company"><i class="fas fa-building"></i> {{ internship.company }}</p>
+                    </div>
+                    <span class="badge badge-success">Active</span>
+                </div>
+                <div class="internship-meta">
+                    {% if internship.location %}
+                    <div class="internship-meta-item">
+                        <i class="fas fa-map-marker-alt"></i> {{ internship.location }}
+                    </div>
+                    {% endif %}
+                    {% if internship.duration %}
+                    <div class="internship-meta-item">
+                        <i class="fas fa-clock"></i> {{ internship.duration }}
+                    </div>
+                    {% endif %}
+                    {% if internship.stipend %}
+                    <div class="internship-meta-item">
+                        <i class="fas fa-rupee-sign"></i> {{ internship.stipend }}
+                    </div>
+                    {% endif %}
+                </div>
+                <p class="text-muted">{{ internship.description[:150] }}...</p>
+                <a href="{{ url_for('internship_detail', id=internship.id) }}" class="btn btn-primary btn-sm">
+                    View Details <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="text-center mt-4">
+        <a href="{{ url_for('internships') }}" class="btn btn-outline-primary btn-lg">
+            View All Internships
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<section class="container my-5 py-5">
+    <h2 class="section-title">Hiring Made Easy</h2>
+    <p class="section-subtitle text-center mb-5">Our streamlined process connects you with top talent in days</p>
+    
+    <div class="row align-items-center justify-content-center">
+        <div class="col-md-3 text-center mb-4">
+            <div class="process-step">
+                <div class="process-number">1</div>
+                <h5 class="mt-3">Talk to One of Our Industry Experts</h5>
+                <p class="text-muted">An expert on our team will work with you to understand your goals, technical needs, and team dynamics.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-1 text-center mb-4">
+            <i class="fas fa-arrow-right fa-2x text-muted"></i>
+        </div>
+        
+        <div class="col-md-3 text-center mb-4">
+            <div class="process-step">
+                <div class="process-number">2</div>
+                <h5 class="mt-3">Work With Hand-Selected Talent</h5>
+                <p class="text-muted">Within days, we'll introduce you to the right talent for your project. Average time to match is under 24 hours.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-1 text-center mb-4">
+            <i class="fas fa-arrow-right fa-2x text-muted"></i>
+        </div>
+        
+        <div class="col-md-3 text-center mb-4">
+            <div class="process-step">
+                <div class="process-number">3</div>
+                <h5 class="mt-3">The Right Fit, Guaranteed</h5>
+                <p class="text-muted">Work with your new team member on a trial basis (pay only if satisfied), ensuring you hire the right people for the job.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.process-step {
+    padding: 20px;
+}
+
+.process-number {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 3px solid #667eea;
+    color: #667eea;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.process-step h5 {
+    font-weight: 600;
+    margin-top: 20px;
+}
+
+.process-step p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+</style>
+
+<section class="container my-5 py-5" style="background: #f9fafb; border-radius: 20px; padding: 60px 40px !important;">
+    <h2 class="section-title">Leverage World-class Talent</h2>
+    <p class="section-subtitle text-center mb-5">We are the largest, globally distributed network of top business, design, and technology talent, ready to tackle your most important initiatives.</p>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="talent-category-card">
+                <div class="category-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h5>Developers</h5>
+                <p class="text-muted">Seasoned software engineers, coders, and architects with expertise across hundreds of technologies.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="talent-category-card">
+                <div class="category-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <h5>Designers</h5>
+                <p class="text-muted">Expert UI, UX, Visual, and Interaction designers as well as a wide range of digital creative talent.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="talent-category-card">
+                <div class="category-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <h5>Marketing Experts</h5>
+                <p class="text-muted">Experts in digital marketing, growth marketing, content creation, market research, brand strategy execution.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="talent-category-card">
+                <div class="category-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h5>Management Consultants</h5>
+                <p class="text-muted">Finance experts, business strategists, M&A consultants, financial modelers, and more, with experience ranging from market research to FPBA.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="talent-category-card">
+                <div class="category-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <h5>Project Managers</h5>
+                <p class="text-muted">Digital and technical project managers, scrum masters, and more with expertise in numerous PM tools, frameworks, and styles.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="talent-category-card">
+                <div class="category-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <h5>Product Managers</h5>
+                <p class="text-muted">Digital product managers, scrum product owners with expertise in numerous industries like banking, healthcare, ecommerce, and more.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="talent-category-card">
+                <div class="category-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <h5>Sales Experts</h5>
+                <p class="text-muted">Lead generation experts, SDRs, sales reps, BDRs, customer success managers, sales consultants, account managers, and more.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="talent-category-card highlight-card">
+                <div class="category-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h5>Plus Thousands More Skills</h5>
+                <p class="text-muted">Whatever skill or specialization your business requires, we have the top talent to meet your needs.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.talent-category-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.talent-category-card:hover {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    transform: translateY(-3px);
+}
+
+.talent-category-card.highlight-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.talent-category-card.highlight-card h5,
+.talent-category-card.highlight-card p {
+    color: white;
+}
+
+.talent-category-card.highlight-card .category-icon {
+    color: white;
+    background: rgba(255,255,255,0.2);
+}
+
+.category-icon {
+    width: 50px;
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    border-radius: 10px;
+    color: #667eea;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.talent-category-card h5 {
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #1f2937;
+}
+
+.talent-category-card p {
+    font-size: 13px;
+    margin-bottom: 0;
+    line-height: 1.6;
+}
+</style>
+
+<section class="container my-5">
+    <h2 class="section-title">Why StudentSmart?</h2>
+    <div class="row mt-5">
+        <div class="col-md-4 text-center mb-4">
+            <div class="mb-3">
+                <i class="fas fa-user-check fa-3x" style="color: var(--primary-color);"></i>
+            </div>
+            <h4>Top 3% Talent</h4>
+            <p class="text-muted">We rigorously screen and verify every student profile to ensure quality</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="mb-3">
+                <i class="fas fa-rocket fa-3x" style="color: var(--primary-color);"></i>
+            </div>
+            <h4>Fast Matching</h4>
+            <p class="text-muted">Get matched with opportunities that fit your skills and aspirations</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="mb-3">
+                <i class="fas fa-shield-alt fa-3x" style="color: var(--primary-color);"></i>
+            </div>
+            <h4>Trusted Platform</h4>
+            <p class="text-muted">Secure, professional, and built for student success</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
